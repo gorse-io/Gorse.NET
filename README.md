@@ -53,7 +53,7 @@ client.InsertItem(new Item
 // Insert feedback
 client.InsertFeedback(new Feedback[]
 {
-    new Feedback{FeedbackType="star", UserId="100", ItemId="200", Timestamp=DateTime.UtcNow.ToString("yyyy-MM-dd")},
+    new Feedback{FeedbackType="star", UserId="100", ItemId="200", Labels=new { device = "smartphone" }, Timestamp=DateTime.UtcNow.ToString("yyyy-MM-dd")},
     new Feedback{FeedbackType="like", UserId="100", ItemId="200", Timestamp=DateTime.UtcNow.ToString("yyyy-MM-dd")},
 });
 

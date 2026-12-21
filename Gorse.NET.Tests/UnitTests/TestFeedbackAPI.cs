@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Gorse.NET.Models;
 
 namespace Gorse.NET.Tests;
@@ -23,6 +24,7 @@ public partial class Tests
                 UserId = "2000",
                 ItemId = "1060",
                 Value = 2.0,
+                Labels = new { device = "smartphone" },
                 Timestamp = DateTime.UtcNow.ToString("o"),
             },
             new Feedback
@@ -36,10 +38,13 @@ public partial class Tests
         };
         foreach (var fb in feedbacks)
         {
-            client.DeleteUserItemFeedbacksWithFeedbackType(fb.FeedbackType, fb.UserId, fb.ItemId);
+            client.DeleteUserItemFeedbacksWithFeedbackType(fb.UserId, fb.ItemId, fb.FeedbackType);
         }
         var rowAffected = client.InsertFeedback(feedbacks);
         Assert.That(rowAffected.RowAffected, Is.EqualTo(3));
+
+        var stored = client.GetUserItemFeedbacksWithFeedbackType("2000", "1060", "watch");
+        Assert.That(JsonSerializer.Serialize(stored.Labels), Is.EqualTo(JsonSerializer.Serialize(feedbacks[1].Labels)));
     }
 
     [Test]
@@ -61,6 +66,7 @@ public partial class Tests
                 UserId = "2000",
                 ItemId = "1060",
                 Value = 2.0,
+                Labels = new { device = "smartphone" },
                 Timestamp = DateTime.UtcNow.ToString("o"),
             },
             new Feedback
@@ -74,9 +80,12 @@ public partial class Tests
         };
         foreach (var fb in feedbacks)
         {
-            await client.DeleteUserItemFeedbacksWithFeedbackTypeAsync(fb.FeedbackType, fb.UserId, fb.ItemId);
+            await client.DeleteUserItemFeedbacksWithFeedbackTypeAsync(fb.UserId, fb.ItemId, fb.FeedbackType);
         }
         var rowAffected = await client.InsertFeedbackAsync(feedbacks);
         Assert.That(rowAffected.RowAffected, Is.EqualTo(3));
+
+        var stored = await client.GetUserItemFeedbacksWithFeedbackTypeAsync("2000", "1060", "watch");
+        Assert.That(JsonSerializer.Serialize(stored.Labels), Is.EqualTo(JsonSerializer.Serialize(feedbacks[1].Labels)));
     }
 }

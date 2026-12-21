@@ -7,4 +7,5 @@ public class Feedback
     public string ItemId { set; get; } = "";
     public double Value { set; get; } = 0.0;
     public string Timestamp { set; get; } = "";
+    public object? Labels { set; get; }
 }

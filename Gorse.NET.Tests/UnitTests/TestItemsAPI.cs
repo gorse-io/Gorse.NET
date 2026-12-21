@@ -42,7 +42,7 @@ public partial class Tests
         }
         catch (Exception ex)
         {
-            Assert.That(ex.Message, Is.EqualTo("2000: item not found"));
+            Assert.That(ex.Message, Is.EqualTo("item 2000 not found"));
         }
     }
 
@@ -83,7 +83,7 @@ public partial class Tests
         }
         catch (Exception ex)
         {
-            Assert.That(ex.Message, Is.EqualTo("2000: item not found"));
+            Assert.That(ex.Message, Is.EqualTo("item 2000 not found"));
         }
     }
 }

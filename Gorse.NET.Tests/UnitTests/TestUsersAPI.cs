@@ -31,7 +31,7 @@ public partial class Tests
         }
         catch (Exception ex)
         {
-            Assert.That(ex.Message, Is.EqualTo("1000: user not found"));
+            Assert.That(ex.Message, Is.EqualTo("user 1000 not found"));
         }
     }
 
@@ -60,7 +60,7 @@ public partial class Tests
         }
         catch (Exception ex)
         {
-            Assert.That(ex.Message, Is.EqualTo("1000: user not found"));
+            Assert.That(ex.Message, Is.EqualTo("user 1000 not found"));
         }
     }
 }

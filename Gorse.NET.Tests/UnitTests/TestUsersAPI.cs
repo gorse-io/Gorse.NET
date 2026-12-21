@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Gorse.NET.Models;
 
 namespace Gorse.NET.Tests;
@@ -22,6 +23,17 @@ public partial class Tests
         Assert.That(JsonSerializer.Serialize(resp.Labels), Is.EqualTo(JsonSerializer.Serialize(user.Labels)));
         Assert.That(resp.Comment, Is.EqualTo(user.Comment));
 
+        user.Labels = new { profile = new { keep = "yes", obsolete = "old" } };
+        client.UpdateUser(user.UserId, user);
+        resp = client.GetUser(user.UserId);
+        Assert.That(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(user.Labels), JsonSerializer.SerializeToNode(resp.Labels)), Is.True);
+
+        user.Labels = new { profile = new { obsolete = (string?)null, @new = "value" } };
+        client.UpdateUser(user.UserId, user, mergeLabels: true);
+        resp = client.GetUser(user.UserId);
+        var expected = new { profile = new { keep = "yes", @new = "value" } };
+        Assert.That(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(expected), JsonSerializer.SerializeToNode(resp.Labels)), Is.True);
+
         var deleteAffect = client.DeleteUser("1000");
         Assert.That(deleteAffect.RowAffected, Is.EqualTo(1));
         try
@@ -31,7 +43,7 @@ public partial class Tests
         }
         catch (Exception ex)
         {
-            Assert.That(ex.Message, Is.EqualTo("1000: user not found"));
+            Assert.That(ex.Message, Is.EqualTo("user 1000 not found"));
         }
     }
 
@@ -51,6 +63,17 @@ public partial class Tests
         Assert.That(JsonSerializer.Serialize(resp.Labels), Is.EqualTo(JsonSerializer.Serialize(user.Labels)));
         Assert.That(resp.Comment, Is.EqualTo(user.Comment));
 
+        user.Labels = new { profile = new { keep = "yes", obsolete = "old" } };
+        await client.UpdateUserAsync(user.UserId, user);
+        resp = await client.GetUserAsync(user.UserId);
+        Assert.That(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(user.Labels), JsonSerializer.SerializeToNode(resp.Labels)), Is.True);
+
+        user.Labels = new { profile = new { obsolete = (string?)null, @new = "value" } };
+        await client.UpdateUserAsync(user.UserId, user, mergeLabels: true);
+        resp = await client.GetUserAsync(user.UserId);
+        var expected = new { profile = new { keep = "yes", @new = "value" } };
+        Assert.That(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(expected), JsonSerializer.SerializeToNode(resp.Labels)), Is.True);
+
         var deleteAffect = await client.DeleteUserAsync("1000");
         Assert.That(deleteAffect.RowAffected, Is.EqualTo(1));
         try
@@ -60,7 +83,7 @@ public partial class Tests
         }
         catch (Exception ex)
         {
-            Assert.That(ex.Message, Is.EqualTo("1000: user not found"));
+            Assert.That(ex.Message, Is.EqualTo("user 1000 not found"));
         }
     }
 }

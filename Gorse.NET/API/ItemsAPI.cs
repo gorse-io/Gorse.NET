@@ -67,11 +67,21 @@ public partial class Gorse
 
     public Result UpdateItem(string itemId, Item itemToUpdate)
     {
-        return _client.Request<Result, Object>(Method.Patch, $"api/item/{itemId}", itemToUpdate)!;
+        return UpdateItem(itemId, itemToUpdate, false);
+    }
+
+    public Result UpdateItem(string itemId, Item itemToUpdate, bool mergeLabels)
+    {
+        return _client.Request<Result, Object>(Method.Patch, $"api/item/{Uri.EscapeDataString(itemId)}?mergeLabels={mergeLabels.ToString().ToLowerInvariant()}", itemToUpdate)!;
     }
 
     public Task<Result> UpdateItemAsync(string itemId, Item itemToUpdate)
     {
-        return _client.RequestAsync<Result, Object>(Method.Patch, $"api/item/{itemId}", itemToUpdate)!;
+        return UpdateItemAsync(itemId, itemToUpdate, false);
+    }
+
+    public Task<Result> UpdateItemAsync(string itemId, Item itemToUpdate, bool mergeLabels)
+    {
+        return _client.RequestAsync<Result, Object>(Method.Patch, $"api/item/{Uri.EscapeDataString(itemId)}?mergeLabels={mergeLabels.ToString().ToLowerInvariant()}", itemToUpdate)!;
     }
 }

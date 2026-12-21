@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Gorse.NET.Models;
 
 namespace Gorse.NET.Tests;
@@ -33,6 +34,17 @@ public partial class Tests
         Assert.That(resp.Categories, Is.EqualTo(item.Categories));
         Assert.That(resp.Comment, Is.EqualTo(item.Comment));
 
+        item.Labels = new { profile = new { keep = "yes", obsolete = "old" } };
+        client.UpdateItem(item.ItemId, item);
+        resp = client.GetItem(item.ItemId);
+        Assert.That(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(item.Labels), JsonSerializer.SerializeToNode(resp.Labels)), Is.True);
+
+        item.Labels = new { profile = new { obsolete = (string?)null, @new = "value" } };
+        client.UpdateItem(item.ItemId, item, mergeLabels: true);
+        resp = client.GetItem(item.ItemId);
+        var expected = new { profile = new { keep = "yes", @new = "value" } };
+        Assert.That(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(expected), JsonSerializer.SerializeToNode(resp.Labels)), Is.True);
+
         var deleteAffect = client.DeleteItem("2000");
         Assert.That(deleteAffect.RowAffected, Is.EqualTo(1));
         try
@@ -42,7 +54,7 @@ public partial class Tests
         }
         catch (Exception ex)
         {
-            Assert.That(ex.Message, Is.EqualTo("2000: item not found"));
+            Assert.That(ex.Message, Is.EqualTo("item 2000 not found"));
         }
     }
 
@@ -74,6 +86,17 @@ public partial class Tests
         Assert.That(resp.Categories, Is.EqualTo(item.Categories));
         Assert.That(resp.Comment, Is.EqualTo(item.Comment));
 
+        item.Labels = new { profile = new { keep = "yes", obsolete = "old" } };
+        await client.UpdateItemAsync(item.ItemId, item);
+        resp = await client.GetItemAsync(item.ItemId);
+        Assert.That(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(item.Labels), JsonSerializer.SerializeToNode(resp.Labels)), Is.True);
+
+        item.Labels = new { profile = new { obsolete = (string?)null, @new = "value" } };
+        await client.UpdateItemAsync(item.ItemId, item, mergeLabels: true);
+        resp = await client.GetItemAsync(item.ItemId);
+        var expected = new { profile = new { keep = "yes", @new = "value" } };
+        Assert.That(JsonNode.DeepEquals(JsonSerializer.SerializeToNode(expected), JsonSerializer.SerializeToNode(resp.Labels)), Is.True);
+
         var deleteAffect = await client.DeleteItemAsync("2000");
         Assert.That(deleteAffect.RowAffected, Is.EqualTo(1));
         try
@@ -83,7 +106,7 @@ public partial class Tests
         }
         catch (Exception ex)
         {
-            Assert.That(ex.Message, Is.EqualTo("2000: item not found"));
+            Assert.That(ex.Message, Is.EqualTo("item 2000 not found"));
         }
     }
 }

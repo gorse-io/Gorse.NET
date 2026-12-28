@@ -1,6 +1,8 @@
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Gorse.NET.Models;
+using Gorse.NET.Utilities;
 
 namespace Gorse.NET.Tests;
 
@@ -41,8 +43,9 @@ public partial class Tests
             resp = client.GetUser("1000");
             Assert.Fail("Expected exception not thrown");
         }
-        catch (Exception ex)
+        catch (GorseException ex)
         {
+            Assert.That(ex.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             Assert.That(ex.Message, Is.EqualTo("user 1000 not found"));
         }
     }
@@ -81,8 +84,9 @@ public partial class Tests
             resp = await client.GetUserAsync("1000");
             Assert.Fail("Expected exception not thrown");
         }
-        catch (Exception ex)
+        catch (GorseException ex)
         {
+            Assert.That(ex.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             Assert.That(ex.Message, Is.EqualTo("user 1000 not found"));
         }
     }

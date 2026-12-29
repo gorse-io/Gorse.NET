@@ -10,14 +10,11 @@ public class RequestClient
         _client = client;
     }
 
-    private static GorseException CreateHttpException(RestResponse response)
+    private static string GetRequestId(RestResponse response)
     {
         var header = response.Headers?.FirstOrDefault(h =>
             string.Equals(h.Name, "X-Request-ID", StringComparison.OrdinalIgnoreCase));
-        return new GorseException(response.Content, response.StatusCode)
-        {
-            RequestId = header?.Value?.ToString() ?? string.Empty
-        };
+        return header?.Value?.ToString() ?? string.Empty;
     }
 
     public RetType? Request<RetType, ReqType>(Method method, string resource, ReqType? req) where ReqType : class
@@ -42,7 +39,7 @@ public class RequestClient
         var response = _client.Execute(request);
         if (!response.IsSuccessStatusCode)
         {
-            throw CreateHttpException(response);
+            throw new GorseException(response.Content, response.StatusCode, GetRequestId(response));
         }
         // Handle case where response content is null
         if (response.Content == null)
@@ -58,14 +55,16 @@ public class RequestClient
         {
             throw new GorseException(
                 message: $"Deserialization failed: {jsonEx}. \nResponse content: {response.Content}. \nStatus code: {response.StatusCode}",
-                statusCode: response.StatusCode
+                statusCode: response.StatusCode,
+                requestId: GetRequestId(response)
             );
         }
         catch (Exception ex) // General error handling for any other exceptions
         {
             throw new GorseException(
                 message: $"An error occurred while processing the response: {ex}. \nResponse content: {response.Content}. \nStatus code: {response.StatusCode}",
-                statusCode: response.StatusCode
+                statusCode: response.StatusCode,
+                requestId: GetRequestId(response)
             );
         }
     }
@@ -92,7 +91,7 @@ public class RequestClient
         var response = await _client.ExecuteAsync(request);
         if (!response.IsSuccessStatusCode)
         {
-            throw CreateHttpException(response);
+            throw new GorseException(response.Content, response.StatusCode, GetRequestId(response));
         }
         // Handle case where response content is null
         if (response.Content == null)
@@ -108,14 +107,16 @@ public class RequestClient
         {
             throw new GorseException(
                 message: $"Deserialization failed: {jsonEx}. \nResponse content: {response.Content}. \nStatus code: {response.StatusCode}",
-                statusCode: response.StatusCode
+                statusCode: response.StatusCode,
+                requestId: GetRequestId(response)
             );
         }
         catch (Exception ex) // General error handling for any other exceptions
         {
             throw new GorseException(
                 message: $"An error occurred while processing the response: {ex}. \nResponse content: {response.Content}. \nStatus code: {response.StatusCode}",
-                statusCode: response.StatusCode
+                statusCode: response.StatusCode,
+                requestId: GetRequestId(response)
             );
         }
     }

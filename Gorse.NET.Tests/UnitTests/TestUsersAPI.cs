@@ -46,6 +46,7 @@ public partial class Tests
         catch (GorseException ex)
         {
             Assert.That(ex.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            Assert.That(ex.RequestId, Is.Not.Empty);
             Assert.That(ex.Message, Is.EqualTo("user 1000 not found"));
         }
     }
@@ -87,6 +88,7 @@ public partial class Tests
         catch (GorseException ex)
         {
             Assert.That(ex.StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
+            Assert.That(ex.RequestId, Is.Not.Empty);
             Assert.That(ex.Message, Is.EqualTo("user 1000 not found"));
         }
     }

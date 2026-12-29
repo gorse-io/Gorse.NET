@@ -10,6 +10,16 @@ public class RequestClient
         _client = client;
     }
 
+    private static GorseException CreateHttpException(RestResponse response)
+    {
+        var header = response.Headers?.FirstOrDefault(h =>
+            string.Equals(h.Name, "X-Request-ID", StringComparison.OrdinalIgnoreCase));
+        return new GorseException(response.Content, response.StatusCode)
+        {
+            RequestId = header?.Value?.ToString() ?? string.Empty
+        };
+    }
+
     public RetType? Request<RetType, ReqType>(Method method, string resource, ReqType? req) where ReqType : class
     {
         return RequestWithHeaders<RetType, ReqType>(method, resource, req, null);
@@ -32,7 +42,7 @@ public class RequestClient
         var response = _client.Execute(request);
         if (!response.IsSuccessStatusCode)
         {
-            throw new GorseException(message: response.Content, statusCode: response.StatusCode);
+            throw CreateHttpException(response);
         }
         // Handle case where response content is null
         if (response.Content == null)
@@ -82,7 +92,7 @@ public class RequestClient
         var response = await _client.ExecuteAsync(request);
         if (!response.IsSuccessStatusCode)
         {
-            throw new GorseException(message: response.Content, statusCode: response.StatusCode);
+            throw CreateHttpException(response);
         }
         // Handle case where response content is null
         if (response.Content == null)
